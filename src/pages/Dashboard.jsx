@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Wallet, Target, ReceiptText, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { Wallet, Target, ReceiptText, ArrowUpCircle, ArrowDownCircle, AlertCircle } from 'lucide-react';
 import { useTransaksi } from '../hooks/useTransaksi';
 import { useTabungan } from '../hooks/useTabungan';
 import { useTagihan } from '../hooks/useTagihan';
@@ -10,11 +10,12 @@ import BarChartBulanan from '../components/charts/BarChartBulanan';
 import PieChartKategori from '../components/charts/PieChartKategori';
 
 export default function Dashboard() {
-  const { data: transaksi, loading: loadingTrans } = useTransaksi();
-  const { data: tabungan, loading: loadingTab } = useTabungan();
-  const { data: tagihan, loading: loadingTag } = useTagihan();
+  const { data: transaksi, loading: loadingTrans, error: errorTrans } = useTransaksi();
+  const { data: tabungan, loading: loadingTab, error: errorTab } = useTabungan();
+  const { data: tagihan, loading: loadingTag, error: errorTag } = useTagihan();
 
   const loading = loadingTrans || loadingTab || loadingTag;
+  const error = errorTrans || errorTab || errorTag;
 
   // Calculate summaries
   const totalPemasukan = transaksi.filter(t => t.tipe === 'pemasukan').reduce((acc, curr) => acc + Number(curr.jumlah), 0);
@@ -34,6 +35,20 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="h-64 bg-slate-900/50 rounded-2xl"></div>
           <div className="h-64 bg-slate-900/50 rounded-2xl"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex-1 p-8 flex items-center justify-center">
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-6 rounded-2xl flex flex-col items-center gap-4 max-w-md text-center">
+          <AlertCircle className="w-12 h-12" />
+          <div>
+            <h3 className="font-bold text-lg mb-1">Gagal Memuat Data</h3>
+            <p className="text-sm text-red-300">Harap periksa koneksi internet Anda atau hubungi dukungan admin.</p>
+          </div>
         </div>
       </div>
     );

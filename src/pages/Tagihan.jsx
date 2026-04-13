@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTagihan } from '../hooks/useTagihan';
-import { Plus } from 'lucide-react';
+import { Plus, AlertCircle } from 'lucide-react';
 
 import TagihanChecklist from '../components/finance/TagihanChecklist';
 import PartyPopperAnimation from '../components/feedback/PartyPopperAnimation';
 
 export default function Tagihan() {
-  const { data: tagihanList, loading, createTagihan, toggleBayar } = useTagihan();
+  const { data: tagihanList, loading, error, createTagihan, toggleBayar } = useTagihan();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ nama: '', jumlah: '', jatuh_tempo: '' });
   const [showParty, setShowParty] = useState(false);
@@ -34,6 +34,20 @@ export default function Tagihan() {
       setShowParty(true);
     }
   };
+
+  if (error) {
+    return (
+      <div className="flex-1 p-8 flex items-center justify-center">
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-6 rounded-2xl flex flex-col items-center gap-4 max-w-md text-center">
+          <AlertCircle className="w-12 h-12" />
+          <div>
+            <h3 className="font-bold text-lg mb-1">Gagal Memuat Data</h3>
+            <p className="text-sm text-red-300">Terjadi kesalahan pada server atau koneksi terputus.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.div 

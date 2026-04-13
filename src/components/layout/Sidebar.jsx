@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Receipt, PiggyBank, CreditCard } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { LayoutDashboard, Receipt, PiggyBank, CreditCard, LogOut } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 
 const NAV_ITEMS = [
   { path: '/', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
@@ -10,6 +10,8 @@ const NAV_ITEMS = [
 ];
 
 export default function Sidebar() {
+  const { logout } = useAuth();
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -39,6 +41,16 @@ export default function Sidebar() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="p-4 mt-auto mb-2">
+          <button
+            onClick={logout}
+            className="flex items-center gap-3 w-full px-4 py-3 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all duration-300"
+          >
+            <LogOut size={20} />
+            <span className="font-medium">Logout</span>
+          </button>
+        </div>
       </aside>
 
       {/* Mobile Bottom Nav */}
@@ -59,6 +71,14 @@ export default function Sidebar() {
             {/* isActive flag is not directly accessible here without a child render prop or wrapping it, so we'll just let the color do the talking. */}
           </NavLink>
         ))}
+        
+        <button
+          onClick={logout}
+          className="flex flex-col items-center gap-1 p-2 rounded-lg text-slate-400 hover:text-red-400 transition-all duration-300"
+        >
+          <LogOut size={20} />
+          <span className="text-[10px] font-medium">Logout</span>
+        </button>
       </nav>
     </>
   );

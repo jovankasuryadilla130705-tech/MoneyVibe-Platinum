@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { useAuth } from './useAuth';
 
 export function useTagihan() {
+  const { user } = useAuth();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchTagihan = useCallback(async () => {
+    if (!user?.id) return;
     setLoading(true);
     try {
       // Diurutkan berdasarkan sudah dibayar (salah = false muncul lebih dulu) 
@@ -14,6 +17,7 @@ export function useTagihan() {
       const { data: res, error: err } = await supabase
         .from('tagihan')
         .select('*')
+        .eq('user_id', user?.id)
         .order('sudah_dibayar', { ascending: true })
         .order('jatuh_tempo', { ascending: true });
       
@@ -25,18 +29,20 @@ export function useTagihan() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
-    fetchTagihan();
-  }, [fetchTagihan]);
+    if (user?.id) {
+      fetchTagihan();
+    }
+  }, [fetchTagihan, user?.id]);
 
   const createTagihan = async (tagihan) => {
     setLoading(true);
     try {
       const { error: err } = await supabase
         .from('tagihan')
-        .insert([tagihan]); 
+        .insert([{ ...tagihan, user_id: user?.id }]); 
       
       if (err) throw err;
       await fetchTagihan();

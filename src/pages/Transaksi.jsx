@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trash2 } from 'lucide-react';
+import { Trash2, AlertCircle } from 'lucide-react';
 import { useTransaksi } from '../hooks/useTransaksi';
 
 import PemasukanForm from '../components/finance/PemasukanForm';
@@ -15,7 +15,7 @@ const formatDate = (dateString) => {
 };
 
 export default function Transaksi() {
-  const { data: transaksi, loading, createTransaksi, deleteById } = useTransaksi();
+  const { data: transaksi, loading, error, createTransaksi, deleteById } = useTransaksi();
   const [activeTab, setActiveTab] = useState('pengeluaran');
   const [showParty, setShowParty] = useState(false);
 
@@ -25,6 +25,20 @@ export default function Transaksi() {
       setShowParty(true);
     }
   };
+
+  if (error) {
+    return (
+      <div className="flex-1 p-8 flex items-center justify-center">
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-6 rounded-2xl flex flex-col items-center gap-4 max-w-md text-center">
+          <AlertCircle className="w-12 h-12" />
+          <div>
+            <h3 className="font-bold text-lg mb-1">Gagal Memuat Data</h3>
+            <p className="text-sm text-red-300">Terjadi kesalahan pada server atau koneksi terputus.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.div 

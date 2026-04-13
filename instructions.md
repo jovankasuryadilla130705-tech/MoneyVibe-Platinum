@@ -166,3 +166,21 @@ Step 5: Buat komponen charts
 Step 6: Buat semua halaman (Dashboard → Transaksi → Tabungan → Tagihan)
 Step 7: Setup routing di App.jsx
 Step 8: Final check: responsivitas, animasi, dan koneksi Supabase
+
+Tujuan: Menambahkan fitur Login menggunakan Supabase Auth dan memastikan data bersifat privat per user.
+
+Step 9: Database Migration & RLS
+-Tambahkan kolom user_id pada tabel transaksi, tabungan, dan tagihan. Kolom ini harus bertipe uuid dan merujuk ke auth.users(id).
+-Aktifkan RLS pada semua tabel.
+-Buat Policy: Enable access to all operations based on user_id. Aturannya: auth.uid() = user_id.
+
+Step 10: UI & Logic Update (React)
+-Login Page: Buat halaman Login.jsx yang estetik (Glassmorphism) dengan input Email dan Password.
+-Auth Hook: Buat useAuth.js untuk memantau status login user (Session).
+-Protected Routes: Pastikan user yang belum login otomatis diarahkan ke halaman Login.
+-CRUD Update: Update semua fungsi insert agar otomatis memasukkan user_id dari user yang sedang login.
+-Logout Button: Tambahkan tombol logout di Dashboard.
+Desain UI Login:
+-Gunakan gradasi gelap yang sama dengan Dashboard.
+-Tambahkan pesan sambutan: "Welcome to MoneyVibe Platinum. Please login to manage your wealth."
+-Berikan efek loading yang halus saat proses autentikasi.
